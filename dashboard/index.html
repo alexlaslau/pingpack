@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PingPack · Dashboard organizator</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header>
+    <h1>PingPack</h1>
+    <fieldset id="source">
+      <legend>Sursă</legend>
+      <label><input type="radio" name="source" value="live" checked> Live</label>
+      <label><input type="radio" name="source" value="simulator"> Simulator</label>
+    </fieldset>
+    <output id="status" data-state="deconectat">deconectat</output>
+  </header>
+  <main>
+    <svg id="map" viewBox="0 0 1000 840" role="img" aria-label="Harta festivalului">
+      <rect class="ground" width="1000" height="840"/>
+      <rect class="fence" x="20" y="20" width="960" height="800" rx="30"/>
+      <path class="alley" d="M500 820 V300 M20 430 H760 M500 560 H900"/>
+      <path class="audience" d="M330 130 H670 L720 300 H280 Z"/>
+      <rect class="stage" x="380" y="50" width="240" height="70" rx="6"/>
+      <text class="label stage-label" x="500" y="92">Scena principală</text>
+      <rect class="audience" x="760" y="300" width="110" height="180" rx="10"/>
+      <rect class="stage" x="880" y="300" width="70" height="180" rx="6"/>
+      <text class="label stage-label" transform="translate(915 390) rotate(90)">Scena 2</text>
+      <rect class="zone food" x="120" y="360" width="200" height="140" rx="12"/>
+      <rect class="stall" x="135" y="375" width="40" height="22"/>
+      <rect class="stall" x="190" y="375" width="40" height="22"/>
+      <rect class="stall" x="245" y="375" width="40" height="22"/>
+      <text class="label" x="220" y="342">Food court</text>
+      <rect class="zone medical" x="560" y="460" width="70" height="60" rx="8"/>
+      <path class="cross" d="M595 472 V508 M577 490 H613"/>
+      <text class="label" x="595" y="540">Punct medical</text>
+      <rect class="zone camping" x="50" y="600" width="330" height="200" rx="16"/>
+      <path class="tent" d="M90 680 l20 -30 l20 30 Z M160 740 l20 -30 l20 30 Z M230 680 l20 -30 l20 30 Z M300 740 l20 -30 l20 30 Z M110 780 l20 -30 l20 30 Z"/>
+      <text class="label" x="215" y="625">Camping</text>
+      <rect class="zone toilets" x="700" y="640" width="90" height="50" rx="8"/>
+      <text class="label" x="745" y="670">WC</text>
+      <rect class="gate" x="465" y="810" width="70" height="20"/>
+      <text class="label" x="500" y="795">Intrare principală</text>
+      <rect class="gate" x="10" y="400" width="20" height="60"/>
+      <text class="label" x="70" y="375">Intrare vest</text>
+      <g id="heatmap"></g>
+      <g id="service-points"></g>
+      <g id="staff-layer"></g>
+      <g id="sos-markers"></g>
+    </svg>
+    <aside>
+      <section id="queues" aria-labelledby="queues-title">
+        <div class="queues-head">
+          <h2 id="queues-title">Cozi</h2>
+          <button type="button" id="add-point">Adaugă punct</button>
+        </div>
+        <p id="queue-summary"></p>
+        <ul id="queue-list"></ul>
+        <form id="point-form" hidden aria-labelledby="point-form-title">
+          <h3 id="point-form-title">Punct de serviciu</h3>
+          <label>Nume <input name="name" required maxlength="30" autocomplete="off"></label>
+          <label>Tip
+            <select name="kind">
+              <option value="bar">Bar</option>
+              <option value="wc">WC</option>
+              <option value="altul">Alt punct</option>
+            </select>
+          </label>
+          <label>Rază de captare (m) <input name="radiusMeters" type="number" min="5" max="60" required></label>
+          <label>Servește (oameni/min) <input name="perMinute" type="number" min="0.5" max="100" step="0.5" required></label>
+          <p class="hint" id="move-hint">Mută punctul trăgându-l pe hartă, cu săgețile când e selectat pe hartă sau cu „Mută pe hartă”.</p>
+          <p class="hint" id="placing-status" role="status"></p>
+          <div class="form-actions">
+            <button>Salvează</button>
+            <button type="button" data-action="move">Mută pe hartă</button>
+            <button type="button" data-action="delete">Șterge</button>
+            <button type="button" data-action="close">Închide</button>
+          </div>
+        </form>
+        <label class="sampling">Au app-ul: 1 din <input id="sampling" type="number" min="1" max="20" step="1" required> oameni</label>
+        <p class="hint">Click pe hartă ca să adaugi un punct.</p>
+      </section>
+      <h2>Alerte SOS</h2>
+      <ol id="alert-list"></ol>
+      <h2 class="crowd-heading">Risc de îmbulzeală</h2>
+      <ol id="crowd-risk-list"></ol>
+      <table class="zones">
+        <caption>Densitate pe zone, pers/m²</caption>
+        <thead><tr><th scope="col">Zonă</th><th scope="col">Acum</th><th scope="col">În 5 min</th></tr></thead>
+        <tbody id="zone-rows"></tbody>
+      </table>
+      <ul id="density-legend"></ul>
+      <section id="staff-panel" aria-labelledby="staff-title">
+        <h2 id="staff-title">Staff</h2>
+        <p id="staff-intro">Staff-ul apare în modul Simulator. Ordinele reale prin mesh vin într-o versiune următoare.</p>
+        <ul class="staff-legend">
+          <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><g class="agent guard"><rect x="-7" y="-7" width="14" height="14"/></g></svg>Pază</li>
+          <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><g class="agent medic"><circle r="8"/></g></svg>Medici</li>
+          <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><g class="agent cleaning"><path d="M0 -9 L8 6 H-8 Z"/></g></svg>Curățenie</li>
+          <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><g class="agent guard" data-state="în misiune"><rect x="-7" y="-7" width="14" height="14"/></g></svg>Gol = în misiune</li>
+        </ul>
+        <fieldset id="staff-norms">
+          <legend>Norma: 1 agent la câți oameni</legend>
+          <label>Pază <input type="number" name="guard" min="1" step="10" value="50"></label>
+          <label>Medici <input type="number" name="medic" min="1" step="10" value="200"></label>
+          <label>Curățenie <input type="number" name="cleaning" min="1" step="10" value="100"></label>
+        </fieldset>
+        <table id="staff-table">
+          <caption>Pe zone: oameni și staff (are / trebuie)</caption>
+          <thead><tr><th scope="col">Zonă</th><th scope="col">Oameni</th><th scope="col">Pază</th><th scope="col">Medici</th><th scope="col">Curățenie</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <h3>Recomandări</h3>
+        <p id="move-empty">Nicio mutare de propus acum.</p>
+        <ol id="move-list"></ol>
+        <h3 id="orders-title" tabindex="-1">Ordine</h3>
+        <ol id="order-list" aria-live="polite"></ol>
+      </section>
+    </aside>
+  </main>
+  <template id="alert-template">
+    <li class="alert"><span class="alert-id"></span><time></time><span class="alert-path"></span></li>
+  </template>
+  <template id="sos-marker-template">
+    <svg><g><circle class="sos-pulse" r="14"/><circle class="sos-dot" r="14"/><text class="sos-label" y="-26"></text></g></svg>
+  </template>
+  <template id="service-point-template">
+    <svg><g class="service-point" tabindex="0" role="button" aria-describedby="move-hint"><circle class="catchment"/><circle class="pin" r="9"/><text class="point-name" y="-18"></text><text class="point-wait" y="28"></text></g></svg>
+  </template>
+  <template id="queue-item-template">
+    <li class="queue"><button type="button"><span class="queue-name"></span><span class="queue-wait"></span></button></li>
+  <template id="move-template">
+    <li class="move">
+      <p class="move-text"></p>
+      <p class="move-meta"></p>
+      <div class="move-actions"><button type="button" value="approve">Aprobă</button><button type="button" value="reject">Respinge</button></div>
+    </li>
+  </template>
+  <template id="order-template">
+    <li class="order">
+      <span class="order-route"></span>
+      <ol class="order-steps"><li>trimis</li><li>livrat</li><li>confirmat</li></ol>
+    </li>
+  </template>
+</body>
+</html>

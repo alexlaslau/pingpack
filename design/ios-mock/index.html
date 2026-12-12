@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PingPack · mock app iOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --n950: #0A0A12; --n900: #12121C; --n800: #1C1C2A; --n700: #26263A; --n600: #34344C;
+  --mist4: #8A8AA3; --mist3: #B4B4C8; --paper: #F4F4F8;
+  --lime: #C8FF2E; --cyan: #3DE0FF; --sos: #FF2D55;
+  --f1: #3DE0FF; --f2: #A98BFF; --f3: #FF7AD9; --f4: #FF8A3D; --f5: #FFE14D; --f6: #F4F4F8;
+  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-screen: 55px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --ease-inout: cubic-bezier(.65, 0, .35, 1);
+  --d-press: 100ms; --d-fast: 160ms; --d-base: 240ms; --d-push: 350ms; --d-slow: 450ms;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: #05050A; color: var(--paper); font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased; display: flex; gap: 40px; justify-content: center;
+  align-items: flex-start; padding: 24px; min-height: 100%;
+}
+::selection { background: var(--cyan); color: var(--n950); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mono { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- device ---------- */
+.stage { position: sticky; top: 24px; flex: none; width: calc(417px * var(--scale, 1)); height: calc(876px * var(--scale, 1)); }
+.device {
+  width: 417px; height: 876px; padding: 12px; border-radius: 67px; background: #1a1a22;
+  box-shadow: inset 0 0 0 1.5px #2d2d38, 0 30px 80px -20px rgba(0,0,0,.8);
+  transform: scale(var(--scale, 1)); transform-origin: top left;
+}
+.screen { position: relative; width: 393px; height: 852px; border-radius: var(--r-screen); overflow: hidden; background: var(--n950); isolation: isolate; }
+.island { position: absolute; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; border-radius: 20px; background: #000; z-index: 60; pointer-events: none; }
+.statusbar { position: absolute; inset: 0 0 auto; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 44px; font-size: 16px; font-weight: 600; z-index: 55; pointer-events: none; }
+.statusbar .right { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.homebar { position: absolute; bottom: 8px; left: 50%; width: 139px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--paper); opacity: .85; z-index: 55; pointer-events: none; }
+
+.scr { position: absolute; inset: 0; background: var(--n950); visibility: hidden; }
+.scr.on { visibility: visible; }
+.scr-pad { position: absolute; inset: 54px 0 0; display: flex; flex-direction: column; padding: 16px 24px 40px; }
+
+/* ---------- type ---------- */
+.t-display { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.t-h1 { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+.t-h2 { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; }
+.t-sub { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.t-body { font-size: 17px; line-height: 1.4; }
+.t-small { font-size: 13px; font-weight: 500; line-height: 1.35; }
+.t-2 { color: var(--mist3); }
+.t-3 { color: var(--mist4); }
+
+/* ---------- buttons ---------- */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 24px; border-radius: 999px; font-size: 17px; font-weight: 700; transition: transform var(--d-press) ease-out, opacity var(--d-fast); }
+.btn:active { transform: scale(.97); }
+.btn-lime { background: var(--lime); color: var(--n950); }
+.btn-paper { background: var(--paper); color: var(--n950); }
+.btn-quiet { background: var(--n800); color: var(--paper); box-shadow: inset 0 0 0 1px var(--n700); }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+.icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-sm { width: 18px; height: 18px; }
+.navbar { display: flex; align-items: center; height: 48px; margin: 0 -12px; }
+.navbar .back { display: flex; align-items: center; gap: 2px; height: 48px; padding: 0 12px 0 6px; font-size: 17px; color: var(--paper); }
+
+/* ---------- splash ---------- */
+#splash { position: absolute; inset: 0; z-index: 50; background: var(--n950); }
+#splash svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- home ---------- */
+.home-head { position: absolute; top: 54px; left: 0; right: 0; padding: 10px 24px 0; display: flex; justify-content: space-between; align-items: flex-start; z-index: 5; }
+.conn { display: flex; align-items: center; gap: 10px; }
+.conn-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; position: relative; }
+.conn-dot.direct { background: var(--cyan); }
+.conn-dot.mesh { background: transparent; box-shadow: inset 0 0 0 2px var(--cyan); }
+.conn-dot.mesh::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--cyan); }
+.conn-dot.none { box-shadow: inset 0 0 0 2px var(--mist4); }
+.me-btn { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--n800); box-shadow: inset 0 0 0 1px var(--n700); color: var(--mist3); margin-top: -4px; }
+
+#rim { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.tab { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: var(--c); color: var(--n950); display: grid; place-items: center; font-weight: 800; font-size: 19px; z-index: 3; will-change: transform; }
+.tab.stale { background: var(--n900); color: var(--c); box-shadow: inset 0 0 0 2px var(--c); opacity: .6; }
+.tab.sos { box-shadow: 0 0 0 3px var(--n950), 0 0 0 6px var(--sos); }
+.tab-label { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: center; text-align: center; pointer-events: none; white-space: nowrap; will-change: transform; }
+.tab-label .d { display: block; font-size: 15px; line-height: 1.1; }
+.tab-label .a { display: block; font-size: 11px; color: var(--mist4); margin-top: 2px; font-weight: 500; }
+.tab-label.stale .d { color: var(--mist4); }
+.tab.pop { animation: pop 520ms var(--ease-out); }
+@keyframes pop { 0% { transform: var(--t) scale(1); } 30% { transform: var(--t) scale(1.12); } 100% { transform: var(--t) scale(1); } }
+.tab.land { animation: land 600ms cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes land { from { scale: 0; } to { scale: 1; } }
+
+.sheet { position: absolute; left: 0; right: 0; top: 576px; height: 640px; background: var(--n900); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: inset 0 1px 0 var(--n700); z-index: 6; transition: transform var(--d-slow) var(--ease-ios); touch-action: none; }
+.sheet.expanded { transform: translateY(-430px); }
+.sheet.dragging { transition: none; }
+.grab { height: 28px; display: grid; place-items: center; cursor: grab; }
+.grab::before { content: ""; width: 36px; height: 5px; border-radius: 3px; background: var(--n600); }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 24px 8px; }
+.list { height: calc(100% - 92px - 64px); overflow: hidden; padding: 0 12px; }
+.sheet.expanded .list { overflow-y: auto; }
+.row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; border-radius: var(--r-md); text-align: left; transition: background var(--d-fast); }
+.row:active { background: var(--n800); }
+.av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--n950); font-weight: 800; font-size: 17px; flex: none; }
+.av.stale { background: transparent; color: var(--c); box-shadow: inset 0 0 0 2px var(--c); opacity: .6; }
+.who { flex: 1; min-width: 0; }
+.who b { display: block; font-size: 17px; font-weight: 600; }
+.who small { display: block; font-size: 13px; color: var(--mist3); margin-top: 2px; font-weight: 500; }
+.dist { display: flex; align-items: center; gap: 10px; }
+.dist .m { font-size: 20px; }
+.dist .m.stale { color: var(--mist4); }
+.arr { width: 22px; height: 22px; color: var(--c); transition: transform var(--d-base) var(--ease-out); }
+.list-sep { padding: 16px 12px 4px; font-size: 13px; font-weight: 600; color: var(--mist4); }
+.note { margin: 0 12px 8px; padding: 6px 12px 14px; border-bottom: 1px solid var(--n700); display: flex; gap: 12px; align-items: flex-start; }
+.note p { font-size: 15px; line-height: 1.35; color: var(--mist3); }
+.note b { color: var(--paper); font-weight: 600; }
+
+.dock { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; padding: 10px 20px 34px; display: flex; gap: 12px; background: var(--n900); z-index: 8; box-shadow: 0 -1px 0 var(--n700); }
+.dock .add { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--n800); box-shadow: inset 0 0 0 1px var(--n700); flex: none; }
+.sos-hold { --p: 0; position: relative; flex: 1; height: 56px; border-radius: 999px; background: var(--n800); box-shadow: inset 0 0 0 2px rgba(255, 45, 85, .7); overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.sos-hold::before { content: ""; position: absolute; inset: 0; background: var(--sos); transform-origin: left; transform: scaleX(var(--p)); }
+.sos-hold > * { position: relative; }
+.sos-hold .k { font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--sos); letter-spacing: .02em; }
+.sos-hold .h { font-size: 13px; font-weight: 600; color: var(--mist3); }
+.sos-hold.holding .k, .sos-hold.holding .h { color: var(--n950); }
+.sos-hold.compact { flex: none; width: 112px; }
+
+.banner { position: absolute; left: 12px; right: 12px; top: 54px; z-index: 9; border-radius: var(--r-lg); padding: 14px 16px; display: flex; gap: 12px; align-items: center; transition: transform var(--d-slow) var(--ease-ios), opacity var(--d-base); }
+.banner.hide { transform: translateY(-140%); opacity: 0; pointer-events: none; }
+.banner-sos { background: var(--sos); color: var(--n950); }
+.banner-sos .go { margin-left: auto; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--n950); color: var(--paper); font-weight: 700; font-size: 15px; flex: none; }
+
+/* ---------- find ---------- */
+#find-ring { position: absolute; left: 0; top: 0; width: 393px; height: 852px; pointer-events: none; overflow: visible; }
+.find-drag { position: absolute; inset: 110px 0 300px; touch-action: none; cursor: ew-resize; }
+.find-info { position: absolute; left: 24px; right: 24px; top: 540px; text-align: center; }
+.find-dist { font-size: 76px; line-height: 1; letter-spacing: -.03em; }
+.find-actions { position: absolute; left: 20px; right: 20px; bottom: 34px; display: flex; gap: 12px; }
+.find-actions .btn { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--n800); box-shadow: inset 0 0 0 1px var(--n700); color: var(--mist3); }
+.chip.sos { background: var(--sos); color: var(--n950); box-shadow: none; }
+
+/* ---------- add sheet ---------- */
+.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); z-index: 20; opacity: 0; pointer-events: none; transition: opacity var(--d-push) var(--ease-ios); }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.modal { position: absolute; left: 0; right: 0; bottom: 0; top: 62px; z-index: 21; background: var(--n900); border-radius: 38px 38px 0 0; box-shadow: inset 0 1px 0 var(--n700); transform: translateY(105%); transition: transform var(--d-slow) var(--ease-ios); display: flex; flex-direction: column; padding: 0 24px 40px; }
+.modal.on { transform: none; }
+.seg { display: flex; padding: 3px; border-radius: 999px; background: var(--n800); margin: 16px 0 24px; }
+.seg button { flex: 1; height: 42px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--mist3); transition: background var(--d-base), color var(--d-base); }
+.seg button[aria-selected="true"] { background: var(--n600); color: var(--paper); }
+.qr-card { align-self: center; padding: 20px; border-radius: var(--r-lg); background: var(--paper); }
+.viewfinder { position: relative; flex: 1; max-height: 420px; border-radius: var(--r-lg); background: #050508; overflow: hidden; display: grid; place-items: center; }
+.viewfinder .frame { width: 220px; height: 220px; position: relative; }
+.viewfinder .frame i { position: absolute; width: 44px; height: 44px; border: 4px solid var(--paper); }
+.viewfinder .frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 16px 0 0 0; }
+.viewfinder .frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 16px 0 0; }
+.viewfinder .frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 16px; }
+.viewfinder .frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 16px 0; }
+.scanline { position: absolute; left: 24px; right: 24px; height: 2px; background: var(--paper); opacity: .5; top: 50%; animation: scan 2.4s var(--ease-inout) infinite alternate; }
+@keyframes scan { from { transform: translateY(-90px); } to { transform: translateY(90px); } }
+
+/* ---------- onboarding ---------- */
+.field { height: 56px; border-radius: var(--r-md); background: var(--n800); box-shadow: inset 0 0 0 1px var(--n700); border: 0; padding: 0 16px; color: var(--paper); font: 600 20px var(--font-text); width: 100%; caret-color: var(--cyan); }
+.field::placeholder { color: var(--mist4); font-weight: 500; }
+.swatches { display: flex; justify-content: space-between; margin-top: 12px; }
+.sw { width: 48px; height: 48px; border-radius: 50%; background: var(--c); position: relative; transition: transform var(--d-fast) var(--ease-out); }
+.sw[aria-checked="true"]::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--paper); }
+.perm { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: var(--r-md); background: var(--n900); box-shadow: inset 0 0 0 1px var(--n700); }
+.perm + .perm { margin-top: 12px; }
+.perm .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--n800); display: grid; place-items: center; color: var(--cyan); flex: none; }
+.perm .txt { flex: 1; }
+.perm .txt b { display: block; font-size: 17px; font-weight: 600; }
+.perm .txt span { display: block; font-size: 15px; line-height: 1.35; color: var(--mist3); margin-top: 3px; }
+.perm .act { align-self: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--n700); font-size: 15px; font-weight: 700; flex: none; }
+.perm .act.ok { background: transparent; color: var(--cyan); padding: 0 4px; pointer-events: none; display: flex; gap: 4px; align-items: center; }
+
+.alert-wrap { position: absolute; inset: 0; z-index: 40; background: rgba(0, 0, 0, .45); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity var(--d-base); }
+.alert-wrap.on { opacity: 1; pointer-events: auto; }
+.alert { width: 290px; border-radius: 26px; background: rgba(44, 44, 54, .96); text-align: center; overflow: hidden; transform: scale(1.08); transition: transform var(--d-base) var(--ease-out); }
+.alert-wrap.on .alert { transform: none; }
+.alert .bd { padding: 20px 18px 16px; }
+.alert b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.alert p { font-size: 13px; line-height: 1.35; margin-top: 6px; color: #d7d7e0; }
+.alert button { display: block; width: 100%; min-height: 48px; border-top: 1px solid rgba(255, 255, 255, .12); color: #4aa3ff; font-size: 17px; }
+.alert button.pri { font-weight: 600; }
+
+/* ---------- sos screen ---------- */
+#s-sos { background: var(--n950); }
+.sos-top { position: absolute; left: 0; right: 0; top: 0; padding: 70px 24px 24px; background: var(--sos); color: var(--n950); border-radius: 0 0 32px 32px; }
+.route { position: absolute; left: 24px; right: 24px; top: 268px; }
+.hop { display: flex; align-items: center; gap: 14px; min-height: 52px; opacity: .25; transition: opacity var(--d-base); }
+.hop.lit { opacity: 1; }
+.hop .node { width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center; }
+.hop .lbl { flex: 1; font-size: 17px; font-weight: 600; }
+.hop .lbl small { display: block; font-size: 13px; color: var(--mist3); font-weight: 500; margin-top: 1px; }
+.hop .tm { font-size: 13px; color: var(--mist4); }
+.link { margin-left: 13px; width: 2px; height: 22px; background-image: linear-gradient(var(--cyan) 50%, transparent 50%); background-size: 2px 6px; opacity: .2; transition: opacity var(--d-base); }
+.link.lit { opacity: 1; }
+.sos-next { position: absolute; left: 24px; right: 24px; bottom: 120px; }
+.sos-next li { list-style: none; display: flex; gap: 10px; font-size: 15px; line-height: 1.35; color: var(--mist3); }
+.sos-next li + li { margin-top: 8px; }
+.sos-next li b { color: var(--paper); font-weight: 600; }
+
+/* ---------- added moment ---------- */
+.added { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.added svg { overflow: visible; }
+
+/* ---------- side panel ---------- */
+.panel { width: 400px; flex: none; display: flex; flex-direction: column; gap: 28px; padding-bottom: 48px; }
+.panel h1 { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+.panel h2 { font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .01em; margin-bottom: 10px; color: var(--paper); }
+.panel p.lead { font-size: 14px; line-height: 1.5; color: var(--mist3); margin-top: 8px; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.jump button, .toggle { min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--n900); box-shadow: inset 0 0 0 1px var(--n700); font-size: 13px; font-weight: 600; color: var(--mist3); }
+.jump button[aria-pressed="true"], .toggle[aria-pressed="true"] { background: var(--n700); color: var(--paper); box-shadow: inset 0 0 0 1px var(--n600); }
+.ctl { display: grid; gap: 10px; }
+.ctl label { font-size: 13px; color: var(--mist4); display: flex; gap: 10px; align-items: center; }
+.ctl input[type=range] { flex: 1; accent-color: var(--cyan); }
+details.tokens { border-top: 1px solid var(--n700); padding-top: 18px; }
+details.tokens summary { cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px; list-style: none; display: flex; justify-content: space-between; }
+details.tokens summary::after { content: "+"; color: var(--mist4); }
+details.tokens[open] summary::after { content: "–"; }
+.tk { margin-top: 18px; }
+.tk h3 { font-size: 12px; font-weight: 600; color: var(--mist4); margin-bottom: 8px; }
+.swg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.swg div { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mist3); }
+.swg i { width: 22px; height: 22px; border-radius: 6px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); flex: none; }
+.swg code, .tbl code { font-family: var(--font-mono); font-size: 11px; color: var(--mist4); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--mist3); }
+.tbl td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--n800); vertical-align: baseline; }
+.tbl td:first-child { color: var(--paper); white-space: nowrap; }
+.sp { display: flex; align-items: flex-end; gap: 6px; }
+.sp span { background: var(--n700); border-radius: 2px; font-size: 10px; color: var(--mist4); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; }
+
+@media (max-width: 900px) { body { flex-direction: column; align-items: center; } .stage { position: relative; top: 0; } .panel { width: 100%; max-width: 420px; } }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+<div class="device">
+<div class="screen" id="screen">
+  <div class="island"></div>
+  <div class="statusbar"><span>23:47</span><span class="right">
+    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+    <span id="sb-bat">68%</span>
+    <svg width="26" height="13" viewBox="0 0 26 13" aria-hidden="true"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect id="sb-bat-fill" x="2" y="2" width="13" height="9" rx="2" fill="currentColor"/><rect x="24" y="4.5" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".45"/></svg>
+  </span></div>
+
+  <!-- ===== ONBOARDING 1 ===== -->
+  <section class="scr" id="s-onb1" aria-label="Bun venit">
+    <div class="scr-pad">
+      <svg viewBox="0 0 345 300" width="345" height="300" aria-hidden="true" style="margin: 8px 0 12px">
+        <g stroke="#3DE0FF" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none" opacity=".9">
+          <path d="M70 210 L160 120"/><path d="M160 120 L275 170"/><path d="M160 120 L190 40"/>
+        </g>
+        <circle cx="70" cy="210" r="24" fill="#3DE0FF"/><text x="70" y="217" text-anchor="middle" font-weight="800" font-size="19" fill="#0A0A12" font-family="-apple-system, system-ui">A</text>
+        <circle cx="160" cy="120" r="10" fill="none" stroke="#8A8AA3" stroke-width="2"/>
+        <circle cx="275" cy="170" r="24" fill="#A98BFF"/><text x="275" y="177" text-anchor="middle" font-weight="800" font-size="19" fill="#0A0A12" font-family="-apple-system, system-ui">M</text>
+        <circle cx="190" cy="40" r="24" fill="#FF7AD9"/><text x="190" y="47" text-anchor="middle" font-weight="800" font-size="19" fill="#0A0A12" font-family="-apple-system, system-ui">I</text>
+        <text x="70" y="256" text-anchor="middle" font-size="13" fill="#B4B4C8" font-family="JetBrains Mono, monospace" font-weight="600">120 m</text>
+        <text x="275" y="216" text-anchor="middle" font-size="13" fill="#B4B4C8" font-family="JetBrains Mono, monospace" font-weight="600">340 m</text>
+        <text x="176" y="124" text-anchor="start" font-size="11" fill="#8A8AA3" font-family="-apple-system, system-ui">un telefon din jur</text>
+      </svg>
+      <h1 class="t-display">Gașca ta, la un ping distanță.</h1>
+      <p class="t-body t-2" style="margin-top: 14px">Fără semnal, telefoanele vorbesc direct între ele. Vezi încotro e fiecare prieten, iar un SOS sare din telefon în telefon până la staff.</p>
+      <div style="flex: 1"></div>
+      <button class="btn btn-lime" data-go="onb2">Hai să începem</button>
+    </div>
+  </section>
+
+  <!-- ===== ONBOARDING 2 ===== -->
+  <section class="scr" id="s-onb2" aria-label="Numele tău">
+    <div class="scr-pad">
+      <div class="navbar"><button class="back" data-back><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Înapoi</button></div>
+      <h1 class="t-h1" style="margin-top: 8px">Cum îți zice gașca?</h1>
+      <p class="t-body t-2" style="margin-top: 8px">Așa apari pe telefoanele prietenilor.</p>
+      <input class="field" id="me-name" style="margin-top: 24px" placeholder="Ex: Vlad" maxlength="14" autocomplete="off" aria-label="Numele tău">
+      <p class="t-small t-3" style="margin-top: 28px">Culoarea ta la ei pe ecran</p>
+      <div class="swatches" role="radiogroup" aria-label="Culoarea ta" id="swatches"></div>
+      <div style="flex: 1; display: grid; place-items: center">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <div class="tab" id="me-preview" style="position: static; margin: 0">?</div>
+          <div><div class="t-sub" id="me-preview-name">Tu</div><div class="t-small t-3">așa te văd ceilalți</div></div>
+        </div>
+      </div>
+      <button class="btn btn-lime" id="onb2-next" data-go="onb3" disabled>Continuă</button>
+    </div>
+  </section>
+
+  <!-- ===== ONBOARDING 3 ===== -->
+  <section class="scr" id="s-onb3" aria-label="Permisiuni">
+    <div class="scr-pad">
+      <div class="navbar"><button class="back" data-back><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Înapoi</button></div>
+      <h1 class="t-h1" style="margin-top: 8px">Trei permisiuni și gata</h1>
+      <p class="t-body t-2" style="margin: 8px 0 24px">iPhone-ul te întreabă pe rând. Uite de ce le cerem.</p>
+      <div class="perm"><div class="ic"><svg class="icon" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/><circle cx="12" cy="12" r="2"/></svg></div>
+        <div class="txt"><b>Telefoanele din jur</b><span>Bluetooth și rețeaua locală. Așa vorbești cu prietenii fără internet.</span></div>
+        <button class="act" data-perm="net">Permite</button></div>
+      <div class="perm"><div class="ic"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <div class="txt"><b>Locația</b><span>Ca să vezi încotro e fiecare. O vede doar gașca ta.</span></div>
+        <button class="act" data-perm="loc">Permite</button></div>
+      <div class="perm"><div class="ic"><svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+        <div class="txt"><b>Alerte SOS</b><span>Afli imediat când cineva din gașcă are nevoie de ajutor.</span></div>
+        <button class="act" data-perm="notif">Permite</button></div>
+      <div style="flex: 1"></div>
+      <p class="t-small t-3" style="text-align: center; margin-bottom: 14px">Nu e urmărire. Te văd doar cei pe care îi adaugi tu.</p>
+      <button class="btn btn-lime" id="onb3-next">Intră în gașcă</button>
+    </div>
+    <div class="alert-wrap" id="alert"><div class="alert" role="alertdialog" aria-modal="true"><div class="bd"><b id="alert-t"></b><p id="alert-p"></p></div><div id="alert-btns"></div></div></div>
+  </section>
+
+  <!-- ===== HOME ===== -->
+  <section class="scr" id="s-home" aria-label="Gașca">
+    <svg id="rim" viewBox="0 0 393 852" width="393" height="852" aria-hidden="true">
+      <rect id="rim-line" fill="none" stroke="#34344C" stroke-width="1.5"/>
+      <rect id="rim-ping" fill="none" stroke="#8A8AA3" stroke-width="1.5" opacity="0"/>
+      <g id="me-mark">
+        <circle id="me-w2" r="30" fill="none" stroke="#8A8AA3" stroke-width="2.5" opacity=".7"/>
+        <circle id="me-w1" r="18" fill="none" stroke="#B4B4C8" stroke-width="2.5"/>
+        <circle id="me-dot" r="8" fill="#C8FF2E"/>
+      </g>
+    </svg>
+    <div id="tabs"></div>
+    <div class="home-head">
+      <div>
+        <h1 class="t-h2">Gașca</h1>
+        <div class="conn" style="margin-top: 8px"><span class="conn-dot direct" id="conn-dot"></span><div><div class="t-small" id="conn-t" style="font-size: 15px; font-weight: 600"></div><div class="t-small t-3" id="conn-s"></div></div></div>
+      </div>
+      <button class="me-btn" aria-label="Profilul tău"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+    </div>
+    <div class="banner banner-sos hide" id="banner-sos" role="alert">
+      <div><div class="t-sub">SOS de la Ioana</div><div class="t-small"><span class="mono">320 m</span> · acum <span id="sos-age">4</span> s</div></div>
+      <button class="go" data-find="ioana">Arată-mi unde</button>
+    </div>
+    <div class="sheet" id="sheet">
+      <div class="grab" id="grab" role="button" tabindex="0" aria-label="Arată toată gașca"></div>
+      <div class="sheet-head"><span class="t-sub" id="sheet-title">4 prieteni</span><span class="t-small t-3" id="sheet-hint">cel mai aproape primul</span></div>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="dock">
+      <button class="add" data-add aria-label="Adaugă un prieten"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7M21 17v4"/></svg></button>
+      <button class="sos-hold" data-sos aria-label="SOS. Ține apăsat 2 secunde."><span class="k">SOS</span><span class="h">ține apăsat 2 s</span></button>
+    </div>
+  </section>
+
+  <!-- ===== FIND ===== -->
+  <section class="scr" id="s-find" aria-label="Găsește prietenul">
+    <svg id="find-ring" viewBox="0 0 393 852" aria-hidden="true">
+      <circle cx="196.5" cy="330" r="140" fill="none" stroke="#26263A" stroke-width="1.5"/>
+      <path id="find-tick" d="M196.5 178 v-14" stroke="#34344C" stroke-width="4" stroke-linecap="round"/>
+      <g id="find-arrow" style="transform-origin: 196.5px 330px">
+        <path d="M196.5 262 L240 380 L196.5 356 L153 380 Z" fill="var(--fc)" stroke="var(--fc)" stroke-width="10" stroke-linejoin="round"/>
+      </g>
+      <g id="find-near" opacity="0">
+        <circle cx="196.5" cy="330" r="64" fill="none" stroke="var(--fc)" stroke-width="2" opacity=".35"/>
+        <circle cx="196.5" cy="330" r="100" fill="none" stroke="var(--fc)" stroke-width="2" opacity=".18"/>
+        <circle cx="196.5" cy="330" r="34" fill="var(--fc)"/>
+        <text id="find-near-i" x="196.5" y="342" text-anchor="middle" font-weight="800" font-size="32" fill="#0A0A12" font-family="-apple-system, system-ui"></text>
+      </g>
+      <g id="find-dot"><circle r="14" fill="var(--fc)"/></g>
+    </svg>
+    <div class="scr-pad" style="padding-bottom: 0">
+      <div class="navbar" style="justify-content: space-between">
+        <button class="back" data-back><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Gașca</button>
+        <span id="find-chip"></span>
+      </div>
+    </div>
+    <div class="find-drag" id="find-drag" aria-hidden="true"></div>
+    <div class="find-info">
+      <div class="t-sub" id="find-dir" style="margin-bottom: 6px"></div>
+      <div class="find-dist mono" id="find-dist">40 m</div>
+      <div class="t-small t-2" id="find-meta" style="margin-top: 10px; font-size: 15px"></div>
+      <div class="t-small t-3" id="find-hint" style="margin-top: 14px"></div>
+    </div>
+    <div class="find-actions">
+      <button class="btn btn-lime" id="ping-btn">Ping</button>
+      <button class="sos-hold compact" data-sos aria-label="SOS. Ține apăsat 2 secunde."><span class="k">SOS</span></button>
+    </div>
+  </section>
+
+  <!-- ===== SOS ===== -->
+  <section class="scr" id="s-sos" aria-label="SOS">
+    <div class="sos-top">
+      <div class="t-small" style="font-weight: 700; letter-spacing: .04em" id="sos-kicker">SOS · 23:48</div>
+      <h1 class="t-h1" id="sos-title" style="margin-top: 6px">Se trimite SOS…</h1>
+      <p class="t-sub" id="sos-sub" style="margin-top: 8px; font-weight: 600">Caut drumul spre staff prin telefoanele din jur.</p>
+    </div>
+    <div class="route" id="route" aria-live="polite"></div>
+    <ul class="sos-next" id="sos-next">
+      <li><svg class="icon icon-sm" viewBox="0 0 24 24" style="color: var(--paper); margin-top: 1px"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>Rămâi unde ești,</b> dacă poți.</span></li>
+      <li><svg class="icon icon-sm" viewBox="0 0 24 24" style="color: var(--paper); margin-top: 1px"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span><b>Ține aplicația deschisă.</b> Poziția ta pleacă mai departe la fiecare jumătate de secundă.</span></li>
+    </ul>
+    <div style="position: absolute; left: 20px; right: 20px; bottom: 34px">
+      <button class="btn btn-quiet" id="sos-cancel" style="width: 100%">Sunt bine, anulează SOS</button>
+    </div>
+    <div class="alert-wrap" id="cancel-alert"><div class="alert" role="alertdialog" aria-modal="true"><div class="bd"><b>Anulezi SOS-ul?</b><p>Staff-ul și gașca primesc mesajul că ești bine.</p></div>
+      <button class="pri" id="cancel-yes">Da, sunt bine</button><button id="cancel-no">Nu, păstrează SOS</button></div></div>
+  </section>
+
+  <!-- ===== ADD (modal) ===== -->
+  <div class="scrim" id="scrim"></div>
+  <div class="modal" id="add" role="dialog" aria-modal="true" aria-label="Adaugă în gașcă">
+    <div class="grab" data-close-add></div>
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 class="t-h2">Adaugă în gașcă</h2>
+      <button data-close-add aria-label="Închide" style="width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--n800); margin-right: -6px"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="add-main" style="display: flex; flex-direction: column; flex: 1">
+      <div class="seg" role="tablist"><button role="tab" aria-selected="true" data-seg="mine">Codul meu</button><button role="tab" aria-selected="false" data-seg="scan">Scanează</button></div>
+      <div id="seg-mine" style="display: flex; flex-direction: column; flex: 1">
+        <div class="qr-card"><svg id="qr" width="232" height="232" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-label="Codul tău QR"></svg></div>
+        <div style="display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 20px">
+          <span class="av" id="qr-av">A</span><span class="t-sub" id="qr-name">Adi</span>
+        </div>
+        <p class="t-body t-2" style="text-align: center; margin-top: 16px">Arată-i codul. Când îl scanează, intrați amândoi unul în gașca celuilalt.</p>
+      </div>
+      <div id="seg-scan" style="display: none; flex-direction: column; flex: 1">
+        <button class="viewfinder" id="viewfinder" aria-label="Simulează scanarea unui cod"><div class="frame"><i></i><i></i><i></i><i></i></div><div class="scanline"></div></button>
+        <p class="t-body t-2" style="text-align: center; margin-top: 16px">Îndreaptă camera spre codul de pe telefonul prietenului.</p>
+        <p class="t-small t-3" style="text-align: center; margin-top: 6px">În mock: atinge camera ca să simulezi scanarea.</p>
+      </div>
+    </div>
+    <div id="add-done" class="added" style="display: none">
+      <svg width="200" height="200" viewBox="-100 -100 200 200" aria-hidden="true">
+        <circle class="aw2" r="86" fill="none" stroke="#FFE14D" stroke-width="2" opacity=".25"/>
+        <circle class="aw1" r="58" fill="none" stroke="#FFE14D" stroke-width="2.5" opacity=".5"/>
+        <circle class="adot" r="34" fill="#FFE14D"/>
+        <text y="12" text-anchor="middle" font-weight="800" font-size="32" fill="#0A0A12" font-family="-apple-system, system-ui">B</text>
+      </svg>
+      <h2 class="t-h1">Bianca e în gașcă</h2>
+      <p class="t-body t-2" style="max-width: 300px">Vă vedeți unul pe altul de acum. O poți scoate oricând din listă.</p>
+      <div style="flex: 0 0 24px"></div>
+      <button class="btn btn-lime" id="add-ok" style="width: 100%; margin-top: auto">Gata</button>
+    </div>
+  </div>
+
+  <div id="splash" aria-hidden="true" style="display: none"><svg viewBox="0 0 393 852"></svg></div>
+  <div class="homebar"></div>
+</div>
+</div>
+</div>
+
+<!-- ===== SIDE PANEL ===== -->
+<aside class="panel">
+  <div>
+    <h1><svg width="30" height="30" viewBox="-26 -26 52 52" aria-hidden="true"><circle r="22" fill="none" stroke="#8A8AA3" stroke-width="3.5" opacity=".75"/><circle r="13" fill="none" stroke="#B4B4C8" stroke-width="3.5"/><circle r="6" fill="#C8FF2E"/><circle cx="15.6" cy="-15.6" r="5" fill="#3DE0FF"/></svg>pingpack · app iOS</h1>
+    <p class="lead">Mock clicabil. Marginea ecranului e busola: fiecare prieten stă pe ea, în direcția în care e. Detaliile sunt în foaia de jos, SOS-ul e mereu sub degetul mare.</p>
+  </div>
+  <div>
+    <h2>Ecrane</h2>
+    <div class="jump" id="jump">
+      <button data-j="splash">Pornire</button>
+      <button data-j="onb1">Onboarding</button>
+      <button data-j="home">Gașca</button>
+      <button data-j="find">Găsește (Ana)</button>
+      <button data-j="add">Adaugă</button>
+      <button data-j="sos">SOS</button>
+    </div>
+  </div>
+  <div>
+    <h2>Stări pe ecranul Gașca</h2>
+    <div class="jump" style="margin-bottom: 10px">
+      <button class="toggle" data-conn="direct" aria-pressed="true">Direct</button>
+      <button class="toggle" data-conn="mesh" aria-pressed="false">Prin telefoane</button>
+      <button class="toggle" data-conn="none" aria-pressed="false">Nimeni în rază</button>
+    </div>
+    <div class="jump">
+      <button class="toggle" data-flag="lowBat" aria-pressed="false">Baterie 14%</button>
+      <button class="toggle" data-flag="incoming" aria-pressed="false">SOS de la Ioana</button>
+      <button class="toggle" data-flag="empty" aria-pressed="false">Gașcă goală</button>
+      <button class="toggle" data-find-j="radu">Radu, nevăzut de 24 min</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <h2 style="margin: 0">Simulare</h2>
+    <label>Rotește telefonul <input type="range" id="heading" min="-180" max="180" value="0" aria-label="Direcția telefonului"></label>
+    <label><input type="checkbox" id="rm-toggle"> Reduce Motion (forțat)</label>
+    <p class="t-small t-3">Pe ecranul Găsește: trage stânga-dreapta pe ecran ca să te întorci. Când săgeata arată în sus, „mergi” și distanța scade.</p>
+  </div>
+
+  <details class="tokens" open>
+    <summary>Design tokens (pentru SwiftUI)</summary>
+    <div class="tk"><h3>Culori · rol</h3><div class="swg" id="tk-colors"></div></div>
+    <div class="tk"><h3>Tipografie (iOS pt)</h3>
+      <table class="tbl">
+        <tr><td style="font: 800 20px var(--font-display)">Display</td><td>Unbounded 800 · 34 · doar onboarding · <code>-0.02em</code></td></tr>
+        <tr><td style="font: 700 18px var(--font-display)">Titlu H1</td><td>Unbounded 700 · 28</td></tr>
+        <tr><td style="font: 700 15px var(--font-display)">Titlu H2</td><td>Unbounded 700 · 20</td></tr>
+        <tr><td style="font-weight: 600">Subtitlu</td><td>SF Pro Semibold 17 · <code>.headline</code></td></tr>
+        <tr><td>Text</td><td>SF Pro 17 · <code>.body</code></td></tr>
+        <tr><td style="font-size: 13px">Mic</td><td>SF Pro Medium 13 · <code>.footnote</code></td></tr>
+        <tr><td class="mono">120 m</td><td>SF Mono Semibold · 20 rând, 76 Găsește · <code>.monospacedDigit()</code></td></tr>
+      </table>
+    </div>
+    <div class="tk"><h3>Spațiere (grilă 4)</h3><div class="sp" id="tk-space"></div></div>
+    <div class="tk"><h3>Raze</h3>
+      <table class="tbl"><tr><td>10</td><td>mic (chip-uri, iconițe)</td></tr><tr><td>16</td><td>carduri, rânduri apăsate</td></tr><tr><td>24</td><td>foaia de jos, panouri</td></tr><tr><td>pill</td><td>toate butoanele · <code>Capsule()</code></td></tr><tr><td>țintă</td><td>min. 48 pt (iOS cere 44)</td></tr></table>
+    </div>
+    <div class="tk"><h3>Mișcare</h3>
+      <table class="tbl">
+        <tr><td>press</td><td>100 ms ease-out · scale 0.97</td></tr>
+        <tr><td>fast</td><td>160 ms · <code>(.16, 1, .3, 1)</code> stări, culori</td></tr>
+        <tr><td>base</td><td>240 ms · aceeași curbă · rotire săgeți</td></tr>
+        <tr><td>push / sheet</td><td>350–450 ms · <code>(.32, .72, 0, 1)</code> · SwiftUI <code>.spring(duration: 0.4, bounce: 0)</code></td></tr>
+        <tr><td>aterizare</td><td>prieten nou pe margine · <code>.spring(duration: 0.5, bounce: 0.3)</code></td></tr>
+        <tr><td>ping</td><td>val din centru spre margine · 1,2 s la 4 s · oprit la baterie mică și Reduce Motion</td></tr>
+        <tr><td>SOS hold</td><td>2000 ms linear, revine în 240 ms</td></tr>
+        <tr><td>pornire</td><td>1,6 s total · vezi <code>LaunchAnimation.swift</code></td></tr>
+        <tr><td>Reduce Motion</td><td>fără deplasări: doar fade 200 ms</td></tr>
+      </table>
+    </div>
+  </details>
+</aside>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sysRM = matchMedia("(prefers-reduced-motion: reduce)");
+const RM = () => sysRM.matches || $("#rm-toggle").checked;
+const NS = "http://www.w3.org/2000/svg";
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp01 = t => Math.max(0, Math.min(1, t));
+const easeOut = t => 1 - Math.pow(1 - t, 4);
+const easeInOut = t => t < .5 ? 8 * t ** 4 : 1 - Math.pow(-2 * t + 2, 4) / 2;
+const backOut = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const slow = () => window.ppSlow || +new URLSearchParams(location.search).get("slow") || 1; // ?slow=8 or ppSlow = 8 to inspect the launch
+const norm = a => ((a % 360) + 540) % 360 - 180;
+
+/* ---------- scale the device to the viewport ---------- */
+function fit() { document.documentElement.style.setProperty("--scale", Math.min(1, (innerHeight - 48) / 876).toFixed(3)); }
+fit(); addEventListener("resize", fit);
+
+/* ---------- data ---------- */
+const COLORS = ["#3DE0FF", "#A98BFF", "#FF7AD9", "#FF8A3D", "#FFE14D", "#F4F4F8"];
+const S = {
+  me: { name: "", color: 2 },
+  conn: "direct", lowBat: false, incoming: false, empty: false,
+  base: 0, heading: 0,
+  friends: [
+    { id: "ana", name: "Ana", c: COLORS[0], bearing: 35, dist: 40, age: 3, hops: 0 },
+    { id: "ioana", name: "Ioana", c: COLORS[2], bearing: 292, dist: 320, age: 6, hops: 1 },
+    { id: "mihai", name: "Mihai", c: COLORS[1], bearing: 196, dist: 180, age: 9, hops: 2 },
+    { id: "radu", name: "Radu", c: COLORS[3], bearing: 128, dist: 610, ageMin: 24, hops: 3, stale: true },
+  ],
+  stack: [], cur: null, find: null,
+};
+const bianca = { id: "bianca", name: "Bianca", c: COLORS[4], bearing: 96, dist: 25, age: 1, hops: 0 };
+
+/* Rim: the rounded rect friends sit on. Center is "you". */
+const RIM = { x: 36, y: 152, w: 321, h: 396, r: 44 };
+RIM.cx = RIM.x + RIM.w / 2; RIM.cy = RIM.y + RIM.h / 2;
+
+function rimPoint(deg) {
+  const a = deg * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+  const hw = RIM.w / 2, hh = RIM.h / 2, r = RIM.r;
+  let t = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
+  let px = dx * t, py = dy * t;
+  if (Math.abs(px) > hw - r && Math.abs(py) > hh - r) {
+    const kx = Math.sign(dx) * (hw - r), ky = Math.sign(dy) * (hh - r);
+    const b = -(dx * kx + dy * ky), c = kx * kx + ky * ky - r * r;
+    t = -b + Math.sqrt(b * b - c); px = dx * t; py = dy * t;
+  }
+  return { x: RIM.cx + px, y: RIM.cy + py, ix: -dx, iy: -dy };
+}
+
+const isStale = f => f.stale || S.conn === "none";
+const fmtDist = f => (isStale(f) ? "~" : "") + (f.dist < 1000 ? Math.round(f.dist) + " m" : (f.dist / 1000).toFixed(1).replace(".", ",") + " km");
+const ageText = f => {
+  if (f.stale) return `acum ${f.ageMin} min`;
+  if (S.conn === "none") return `acum ${f.id === "ana" ? 2 : f.id === "ioana" ? 3 : 4} min`;
+  return `acum ${f.age} s`;
+};
+const hops = f => S.conn === "mesh" ? Math.max(1, f.hops) : f.hops;
+const viaText = f => { const h = hops(f); return h === 0 ? "direct" : h === 1 ? "prin 1 telefon" : `prin ${h} telefoane`; };
+const friends = () => S.empty ? [] : S.friends;
+
+/* ---------- screen navigation ---------- */
+const scr = id => $("#s-" + id);
+function show(id, how = "push") {
+  const next = scr(id), prev = S.cur ? scr(S.cur) : null;
+  if (prev === next) return;
+  [next, prev].forEach(el => el && el.getAnimations().forEach(a => a.cancel()));
+  next.classList.add("on"); next.style.zIndex = "";
+  const done = () => { if (prev && S.cur !== prev.id.slice(2)) prev.classList.remove("on"); };
+  const rm = RM();
+  if (prev) {
+    const fwd = how === "push";
+    if (rm || how === "fade") {
+      next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" });
+      prev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease" }).onfinish = done;
+    } else {
+      const opt = { duration: 350, easing: "cubic-bezier(.32,.72,0,1)" };
+      next.style.zIndex = fwd ? 2 : 1; prev.style.zIndex = fwd ? 1 : 2;
+      next.animate(fwd ? [{ transform: "translateX(100%)" }, { transform: "none" }] : [{ transform: "translateX(-28%)", filter: "brightness(.6)" }, { transform: "none", filter: "none" }], opt);
+      prev.animate(fwd ? [{ transform: "none" }, { transform: "translateX(-28%)", filter: "brightness(.6)" }] : [{ transform: "none" }, { transform: "translateX(100%)" }], opt).onfinish = () => { done(); prev.style.zIndex = ""; next.style.zIndex = ""; };
+    }
+  }
+  S.cur = id;
+  $$("#jump button").forEach(b => b.setAttribute("aria-pressed", b.dataset.j === id || (id.startsWith("onb") && b.dataset.j === "onb1")));
+  if (id === "home") renderHome();
+}
+function go(id) { if (S.cur) S.stack.push(S.cur); show(id, "push"); }
+function back() { const id = S.stack.pop() || "home"; show(id, "back"); }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-go],[data-back],[data-find],[data-add],[data-close-add],[data-j],[data-conn],[data-flag],[data-find-j],[data-seg]");
+  if (!t) return;
+  if (t.dataset.go) go(t.dataset.go);
+  else if (t.hasAttribute("data-back")) back();
+  else if (t.dataset.find) openFind(t.dataset.find);
+  else if (t.hasAttribute("data-add")) openAdd();
+  else if (t.hasAttribute("data-close-add")) closeAdd();
+  else if (t.dataset.j) jump(t.dataset.j);
+  else if (t.dataset.conn) { S.conn = t.dataset.conn; syncToggles(); toHome(); }
+  else if (t.dataset.flag) { S[t.dataset.flag] = !S[t.dataset.flag]; if (t.dataset.flag === "incoming") $("#sos-age").textContent = 4; syncToggles(); toHome(); }
+  else if (t.dataset.findJ) { toHome(true); openFind(t.dataset.findJ); }
+  else if (t.dataset.seg) setSeg(t.dataset.seg);
+});
+function syncToggles() {
+  $$("[data-conn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.conn === S.conn));
+  $$("[data-flag]").forEach(b => b.setAttribute("aria-pressed", !!S[b.dataset.flag]));
+}
+function toHome(instant) {
+  closeAdd(true);
+  if (S.cur !== "home") { S.stack = []; show("home", instant ? "fade" : "fade"); } else renderHome();
+}
+function jump(j) {
+  if (j === "splash") { playSplash("home"); return; }
+  if (j === "onb1") { S.stack = []; show("onb1", "fade"); return; }
+  if (j === "home") { toHome(); return; }
+  if (j === "find") { toHome(true); openFind("ana"); return; }
+  if (j === "add") { toHome(true); openAdd(); return; }
+  if (j === "sos") { toHome(true); startSOS(); return; }
+}
+
+/* ---------- onboarding ---------- */
+const swWrap = $("#swatches");
+COLORS.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.className = "sw"; b.style.setProperty("--c", c); b.setAttribute("role", "radio");
+  b.setAttribute("aria-label", ["Cyan", "Violet", "Roz", "Portocaliu", "Galben", "Alb"][i]);
+  b.onclick = () => { S.me.color = i; syncMe(); };
+  swWrap.append(b);
+});
+function syncMe() {
+  const n = S.me.name.trim(), c = COLORS[S.me.color];
+  $$(".sw").forEach((b, i) => b.setAttribute("aria-checked", i === S.me.color));
+  const p = $("#me-preview"); p.style.setProperty("--c", c); p.textContent = n ? n[0].toUpperCase() : "?";
+  $("#me-preview-name").textContent = n || "Tu";
+  $("#onb2-next").disabled = !n;
+  $("#qr-av").style.setProperty("--c", c); $("#qr-av").textContent = (n || "Adi")[0].toUpperCase();
+  $("#qr-name").textContent = n || "Adi";
+}
+$("#me-name").addEventListener("input", e => { S.me.name = e.target.value; syncMe(); });
+syncMe();
+
+const PERMS = {
+  net: { t: "„PingPack” vrea să găsească și să se conecteze la dispozitive din rețeaua locală", p: "PingPack se conectează direct la telefoanele prietenilor din apropiere, fără internet.", b: [["Nu permite"], ["Permite", 1]] },
+  loc: { t: "Permiți ca „PingPack” să îți folosească locația?", p: "PingPack îți arată direcția și distanța până la prietenii tăi.", b: [["Permite o dată"], ["Permite cât folosești aplicația", 1], ["Nu permite"]] },
+  notif: { t: "„PingPack” vrea să-ți trimită notificări", p: "Alerte, sunete și insigne.", b: [["Nu permite"], ["Permite", 1]] },
+};
+$$("[data-perm]").forEach(btn => btn.onclick = () => {
+  const P = PERMS[btn.dataset.perm], wrap = $("#alert");
+  $("#alert-t").textContent = P.t; $("#alert-p").textContent = P.p;
+  const bs = $("#alert-btns"); bs.innerHTML = "";
+  P.b.forEach(([label, pri]) => {
+    const b = document.createElement("button"); b.textContent = label; if (pri) b.className = "pri";
+    b.onclick = () => {
+      wrap.classList.remove("on");
+      btn.className = "act ok"; btn.innerHTML = '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>' + (pri ? "Permis" : "Mai târziu");
+      if (!pri) btn.style.color = "var(--mist4)";
+    };
+    bs.append(b);
+  });
+  wrap.classList.add("on"); bs.firstChild.focus();
+});
+$("#onb3-next").onclick = () => { S.stack = []; show("home", "fade"); };
+
+/* ---------- home ---------- */
+const tabsEl = $("#tabs");
+let tabEls = {};
+function renderHome() {
+  const fs = friends();
+  // header / connection
+  const dot = $("#conn-dot");
+  dot.className = "conn-dot " + S.conn;
+  const txt = { direct: ["Conectat direct", "2 telefoane lângă tine · fără internet"], mesh: ["Prin telefoanele din jur", "7 telefoane duc mesajele mai departe"], none: ["Nimeni în rază", "Caut în continuare, la fiecare 2 s"] }[S.conn];
+  $("#conn-t").textContent = txt[0]; $("#conn-s").textContent = txt[1];
+  $("#conn-t").style.color = S.conn === "none" ? "var(--mist3)" : "";
+  $("#banner-sos").classList.toggle("hide", !S.incoming);
+  $("#sb-bat").textContent = S.lowBat ? "14%" : "68%";
+  $("#sb-bat-fill").setAttribute("width", S.lowBat ? 3 : 13);
+
+  // tabs on the rim
+  tabsEl.innerHTML = ""; tabEls = {};
+  fs.forEach(f => {
+    const t = document.createElement("button");
+    t.className = "tab" + (isStale(f) ? " stale" : "") + (S.incoming && f.id === "ioana" ? " sos" : "");
+    t.style.setProperty("--c", f.c); t.textContent = f.name[0];
+    t.setAttribute("aria-label", `${f.name}, ${fmtDist(f)}, ${ageText(f)}`);
+    t.onclick = () => openFind(f.id);
+    const l = document.createElement("div");
+    l.className = "tab-label" + (isStale(f) ? " stale" : "");
+    l.innerHTML = `<span class="d mono">${fmtDist(f)}</span><span class="a">${isStale(f) ? ageText(f).replace("acum ", "") : f.name}</span>`;
+    tabsEl.append(l, t); tabEls[f.id] = { t, l, f };
+  });
+
+  // sheet
+  const list = $("#list"); list.innerHTML = "";
+  $("#sheet-title").textContent = fs.length ? `${fs.length} ${fs.length === 1 ? "prieten" : "prieteni"}` : "Gașca ta e goală";
+  $("#sheet-hint").textContent = fs.length ? "cel mai aproape primul" : "";
+  if (S.lowBat) list.insertAdjacentHTML("beforeend", `<div class="note"><svg class="icon" viewBox="0 0 24 24" style="color: var(--paper)"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 11v2M5 10v4"/></svg><p><b>Baterie 14%.</b> Trimit poziția mai rar, ca să ții până dimineață.</p></div>`);
+  if (S.conn === "none" && fs.length) list.insertAdjacentHTML("beforeend", `<div class="note"><svg class="icon" viewBox="0 0 24 24" style="color: var(--paper)"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2-1.5M12 20h.01"/></svg><p><b>Nimeni în rază.</b> Vezi unde i-am prins ultima dată. Apropie-te de lume: fiecare telefon cu PingPack duce mesajul mai departe.</p></div>`);
+  if (!fs.length) {
+    list.insertAdjacentHTML("beforeend", `<div style="padding: 4px 12px 0"><p class="t-body t-2">Scanează codul unui prieten. Apare pe marginea ecranului, exact în direcția în care e.</p><button class="btn btn-paper" data-add style="width: 100%; margin-top: 16px">Adaugă primul prieten</button></div>`);
+  }
+  const sorted = [...fs].sort((a, b) => (isStale(a) - isStale(b)) || a.dist - b.dist);
+  let sep = false;
+  sorted.forEach(f => {
+    if (f.stale && S.conn !== "none" && !sep) { list.insertAdjacentHTML("beforeend", `<div class="list-sep">Nu l-am mai prins de mult</div>`); sep = true; }
+    const st = isStale(f);
+    list.insertAdjacentHTML("beforeend", `<button class="row" data-find="${f.id}" style="--c:${f.c}">
+      <span class="av${st ? " stale" : ""}">${f.name[0]}</span>
+      <span class="who"><b>${f.name}</b><small data-age="${f.id}">${st ? "văzut " + ageText(f) : ageText(f) + " · " + viaText(f)}</small></span>
+      <span class="dist"><span class="m mono${st ? " stale" : ""}">${fmtDist(f)}</span>${st
+        ? '<svg class="arr" viewBox="0 0 24 24" style="color: var(--mist4)"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+        : `<svg class="arr" data-arr="${f.id}" viewBox="0 0 24 24"><path d="M12 3 19 20 12 16 5 20Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`}</span></button>`);
+  });
+  // rim line
+  const rl = $("#rim-line");
+  Object.entries({ x: RIM.x, y: RIM.y, width: RIM.w, height: RIM.h, rx: RIM.r }).forEach(([k, v]) => rl.setAttribute(k, v));
+  $("#me-mark").setAttribute("transform", `translate(${RIM.cx} ${RIM.cy})`);
+  placeTabs();
+}
+
+function placeTabs() {
+  Object.values(tabEls).forEach(({ t, l, f }) => {
+    const p = rimPoint(f.bearing - S.heading);
+    const tr = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+    t.style.setProperty("--t", tr);
+    if (!t.classList.contains("pop")) t.style.transform = tr;
+    l.style.transform = `translate(${(p.x + p.ix * 54).toFixed(1)}px, ${(p.y + p.iy * 48).toFixed(1)}px) translate(-50%, -50%)`;
+  });
+  $$("[data-arr]").forEach(a => { const f = S.friends.find(x => x.id === a.dataset.arr); a.style.transform = `rotate(${norm(f.bearing - S.heading)}deg)`; });
+}
+
+/* sheet drag with momentum projection */
+(() => {
+  const sh = $("#sheet"), grab = $("#grab"), H = 430;
+  let y0 = 0, start = 0, last = [], drag = false;
+  const cur = () => sh.classList.contains("expanded") ? -H : 0;
+  const down = e => { drag = true; y0 = e.clientY; start = cur(); last = [[e.clientY, performance.now()]]; sh.classList.add("dragging"); grab.setPointerCapture(e.pointerId); };
+  const move = e => {
+    if (!drag) return;
+    const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+    let y = start + (e.clientY - y0) / sc;
+    if (y > 0) y = y * .3; if (y < -H) y = -H + (y + H) * .3;
+    sh.style.transform = `translateY(${y}px)`; last.push([e.clientY, performance.now()]); if (last.length > 5) last.shift();
+  };
+  const up = e => {
+    if (!drag) return; drag = false; sh.classList.remove("dragging");
+    const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+    const [a, b] = [last[0], last[last.length - 1]];
+    const v = (b[0] - a[0]) / sc / Math.max(1, b[1] - a[1]) * 1000;
+    const y = start + (e.clientY - y0) / sc, moved = Math.abs(e.clientY - y0) > 6;
+    const projected = y + (v / 1000) * .99 / (1 - .99);
+    sh.style.transform = "";
+    if (!moved) sh.classList.toggle("expanded"); else sh.classList.toggle("expanded", projected < -H / 2);
+  };
+  grab.addEventListener("pointerdown", down); grab.addEventListener("pointermove", move);
+  grab.addEventListener("pointerup", up); grab.addEventListener("pointercancel", up);
+  grab.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sh.classList.toggle("expanded"); } });
+})();
+
+/* ---------- live loop: heading sway, ping wave, ages ---------- */
+let pingT = 0;
+function loop(now) {
+  const rm = RM();
+  S.heading = S.base + (rm || S.cur === "find" ? 0 : 5 * Math.sin(now / 2600));
+  if (S.cur === "home") {
+    placeTabs();
+    // ping: a wave leaves you and reaches the rim every 4 s (off on low battery / reduced motion)
+    const ping = $("#rim-ping");
+    if (!rm && !S.lowBat && !$("#splash").offsetParent) {
+      const k = ((now - pingT) % 4000) / 1200;
+      if (k <= 1) {
+        const e = easeOut(k), w = lerp(60, RIM.w, e), h = lerp(60, RIM.h, e);
+        ping.setAttribute("x", RIM.cx - w / 2); ping.setAttribute("y", RIM.cy - h / 2);
+        ping.setAttribute("width", w); ping.setAttribute("height", h); ping.setAttribute("rx", lerp(30, RIM.r, e));
+        ping.setAttribute("opacity", (0.55 * (1 - k)).toFixed(3));
+        ping.setAttribute("stroke", S.conn === "none" ? "#8A8AA3" : "#B4B4C8");
+        if (k > .96 && !loop.popped) { loop.popped = true; Object.values(tabEls).forEach(({ t, f }) => { if (!isStale(f)) { t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop"); } }); }
+      } else { ping.setAttribute("opacity", 0); loop.popped = false; }
+    } else ping.setAttribute("opacity", 0);
+  }
+  if (S.cur === "find") findFrame(now);
+  requestAnimationFrame(loop);
+}
+$("#tabs").addEventListener("animationend", e => e.target.classList.remove("pop", "land"));
+setInterval(() => {
+  S.friends.forEach(f => { if (f.stale) return; f.age += 1; if (f.age > (f.hops ? 12 : 5)) f.age = 1; });
+  if (S.cur === "home") $$("[data-age]").forEach(el => { const f = S.friends.find(x => x.id === el.dataset.age); if (!isStale(f)) el.textContent = ageText(f) + " · " + viaText(f); });
+  const sa = $("#sos-age"); sa.textContent = +sa.textContent + 1;
+}, 1000);
+$("#heading").addEventListener("input", e => { S.base = +e.target.value; });
+
+/* ---------- find ---------- */
+const F = { id: null, dist: 0, lastStep: 0, pinged: 0, near: false };
+function openFind(id) {
+  const f = S.friends.find(x => x.id === id) || bianca;
+  F.id = id; F.dist = f.dist; F.near = false; F.pinged = 0;
+  S.find = f;
+  // start turned away a bit so the turn-to-face is visible
+  S.base = norm(f.bearing - 48); $("#heading").value = S.base;
+  const sc = $("#s-find"); sc.style.setProperty("--fc", isStale(f) ? "#8A8AA3" : f.c);
+  $("#find-chip").innerHTML = S.incoming && id === "ioana" ? '<span class="chip sos">SOS activ</span>' : isStale(f) ? '<span class="chip">ultima poziție</span>' : `<span class="chip">${viaText(f)}</span>`;
+  $("#find-near-i").textContent = f.name[0];
+  $("#find-arrow path").setAttribute("fill", isStale(f) ? "none" : "var(--fc)");
+  $("#find-arrow path").setAttribute("stroke-width", isStale(f) ? 3 : 10);
+  $("#find-arrow path").setAttribute("stroke-dasharray", isStale(f) ? "8 8" : "none");
+  $("#ping-btn").textContent = `Ping ${f.name}`; $("#ping-btn").disabled = false;
+  go("find");
+}
+function findFrame(now) {
+  const f = S.find; if (!f) return;
+  const stale = isStale(f);
+  const rel = norm(f.bearing - S.heading);
+  const aligned = Math.abs(rel) < 12;
+  // walking simulation: distance drops while you face them
+  if (aligned && !stale && !F.near && now - F.lastStep > 650) { F.lastStep = now; F.dist = Math.max(6, F.dist - (F.dist > 60 ? 7 : 2)); if (F.dist <= 8) F.near = true; }
+  $("#find-arrow").style.transform = `rotate(${rel}deg)`;
+  const a = rel * Math.PI / 180;
+  $("#find-dot").setAttribute("transform", `translate(${196.5 + Math.sin(a) * 140} ${330 - Math.cos(a) * 140})`);
+  $("#find-tick").setAttribute("stroke", aligned ? (stale ? "#8A8AA3" : f.c) : "#34344C");
+  $("#find-tick").style.opacity = F.near ? 0 : 1;
+  $("#find-arrow").style.opacity = F.near ? 0 : 1;
+  $("#find-dot").style.opacity = F.near ? 0 : 1;
+  $("#find-near").setAttribute("opacity", F.near ? 1 : 0);
+  const dir = F.near ? `${f.name} e lângă tine` : stale ? "Spre ultima poziție" : aligned ? "Drept înainte" : rel > 0 ? "Întoarce-te spre dreapta" : "Întoarce-te spre stânga";
+  setText("#find-dir", dir);
+  setText("#find-dist", (stale ? "~" : "") + Math.round(F.dist) + " m");
+  setText("#find-meta", F.near ? "măsurat precis, de aproape" : stale ? `văzut ${ageText(f)} · prin ${f.hops} telefoane` : `${ageText(f)} · ${viaText(f)}`);
+  setText("#find-hint", F.near ? (F.pinged ? "Ping trimis. Ridică mâna și uită-te în jur." : "Ridică mâna și uită-te în jur.") : stale ? "Când intră în rază, săgeata se actualizează singură." : F.pinged ? `Ping trimis acum ${Math.round((now - F.pinged) / 1000)} s. Telefonul ${f.name === "Ana" || f.name === "Ioana" || f.name === "Bianca" ? "ei" : "lui"} vibrează.` : "Ține telefonul drept, în fața ta.");
+}
+function setText(sel, v) { const el = $(sel); if (el.textContent !== v) el.textContent = v; }
+$("#ping-btn").onclick = () => {
+  F.pinged = performance.now(); const b = $("#ping-btn");
+  b.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Ping trimis'; b.disabled = true;
+  setTimeout(() => { b.textContent = `Ping ${S.find.name}`; b.disabled = false; }, 2200);
+};
+(() => { // drag to turn
+  const d = $("#find-drag"); let x0 = null, b0 = 0;
+  d.addEventListener("pointerdown", e => { x0 = e.clientX; b0 = S.base; d.setPointerCapture(e.pointerId); });
+  d.addEventListener("pointermove", e => { if (x0 === null) return; S.base = norm(b0 - (e.clientX - x0) * .45); $("#heading").value = S.base; });
+  d.addEventListener("pointerup", () => x0 = null); d.addEventListener("pointercancel", () => x0 = null);
+})();
+
+/* ---------- add friend ---------- */
+function openAdd() { setSeg("mine"); $("#add-main").style.display = "flex"; $("#add-done").style.display = "none"; $("#scrim").classList.add("on"); $("#add").classList.add("on"); homeRecede(true); }
+function closeAdd(quiet) { if (!$("#add").classList.contains("on")) return; $("#scrim").classList.remove("on"); $("#add").classList.remove("on"); homeRecede(false); }
+function homeRecede(on) {
+  const h = scr(S.cur || "home"); if (RM()) return;
+  h.style.transition = "transform 450ms cubic-bezier(.32,.72,0,1), border-radius 450ms, filter 450ms";
+  h.style.transform = on ? "scale(.94) translateY(8px)" : ""; h.style.borderRadius = on ? "38px" : ""; h.style.overflow = "hidden";
+}
+function setSeg(s) {
+  $$("[data-seg]").forEach(b => b.setAttribute("aria-selected", b.dataset.seg === s));
+  $("#seg-mine").style.display = s === "mine" ? "flex" : "none"; $("#seg-scan").style.display = s === "scan" ? "flex" : "none";
+}
+$("#viewfinder").onclick = () => {
+  $("#add-main").style.display = "none"; const d = $("#add-done"); d.style.display = "flex";
+  if (!RM()) {
+    d.querySelector(".adot").animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 520, easing: "cubic-bezier(.34,1.56,.64,1)" });
+    [".aw1", ".aw2"].forEach((c, i) => d.querySelector(c).animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1)" }], { duration: 600, delay: 120 + i * 110, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
+    $$("h2, p, button", d).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: 200 + i * 50, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
+  }
+};
+$("#add-ok").onclick = () => {
+  if (!S.friends.includes(bianca)) S.friends.unshift(bianca);
+  S.empty = false; syncToggles(); closeAdd(); renderHome();
+  const te = tabEls.bianca; if (te && !RM()) { te.t.classList.add("land"); te.l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 300, fill: "backwards" }); }
+};
+
+/* QR (mock pattern with real finder squares) */
+(() => {
+  const q = $("#qr"); let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const inFinder = (x, y) => [[0, 0], [22, 0], [0, 22]].some(([fx, fy]) => x >= fx - 1 && x <= fx + 7 && y >= fy - 1 && y <= fy + 7);
+  let d = "";
+  for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) if (!inFinder(x, y) && rnd() > .52) d += `M${x} ${y}h1v1h-1z`;
+  [[0, 0], [22, 0], [0, 22]].forEach(([x, y]) => d += `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`);
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("fill", "#0A0A12"); p.setAttribute("fill-rule", "evenodd"); q.append(p);
+})();
+
+/* ---------- SOS hold (2 s) ---------- */
+$$("[data-sos]").forEach(btn => {
+  let raf = 0, t0 = 0, p = 0, holding = false;
+  const hint = btn.querySelector(".h");
+  const step = now => {
+    if (!holding) return;
+    p = Math.min(1, (now - t0) / 2000); btn.style.setProperty("--p", p);
+    if (hint) hint.textContent = p < 1 ? `încă ${Math.ceil(2 - p * 2)} s` : "trimis";
+    if (p >= 1) { holding = false; btn.classList.remove("holding"); btn.style.setProperty("--p", 0); if (hint) hint.textContent = "ține apăsat 2 s"; startSOS(); return; }
+    raf = requestAnimationFrame(step);
+  };
+  const start = e => { if (holding) return; holding = true; btn.classList.add("holding"); t0 = performance.now() - p * 2000; raf = requestAnimationFrame(step); if (e.pointerId !== undefined) btn.setPointerCapture(e.pointerId); };
+  const stop = () => {
+    if (!holding) return; holding = false; cancelAnimationFrame(raf);
+    const from = p, ts = performance.now();
+    const drain = now => { const k = Math.min(1, (now - ts) / 240); p = from * (1 - easeOut(k)); btn.style.setProperty("--p", p); if (k < 1 && !holding) requestAnimationFrame(drain); else if (!holding) { btn.classList.remove("holding"); if (hint) hint.textContent = "ține apăsat 2 s"; } };
+    requestAnimationFrame(drain);
+  };
+  btn.addEventListener("pointerdown", start); btn.addEventListener("pointerup", stop); btn.addEventListener("pointercancel", stop); btn.addEventListener("pointerleave", stop);
+  btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(e); } });
+  btn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") stop(); });
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+});
+
+const ROUTE = [
+  { k: "you", lbl: "Tu", sub: "lângă Scena Mare", tm: "23:48:02" },
+  { k: "f", c: COLORS[2], lbl: "Ioana", sub: "din gașca ta", tm: "+0,4 s" },
+  { k: "anon", lbl: "Un telefon din jur", sub: "anonim", tm: "+1,1 s" },
+  { k: "staff", lbl: "Staff festival", sub: "a primit locația ta", tm: "+1,6 s" },
+];
+let sosTimers = [];
+function startSOS() {
+  sosTimers.forEach(clearTimeout); sosTimers = [];
+  const r = $("#route"); r.innerHTML = "";
+  ROUTE.forEach((h, i) => {
+    if (i) r.insertAdjacentHTML("beforeend", `<div class="link" data-i="${i}"></div>`);
+    const node = h.k === "you" ? `<span class="node" style="background: var(--n800)"><span style="width: 12px; height: 12px; border-radius: 50%; background: var(--lime)"></span></span>`
+      : h.k === "f" ? `<span class="node" style="background: ${h.c}; color: var(--n950); font-weight: 800; font-size: 13px">I</span>`
+      : h.k === "anon" ? `<span class="node" style="box-shadow: inset 0 0 0 2px var(--mist4)"></span>`
+      : `<span class="node" style="background: var(--paper); border-radius: 8px; color: var(--n950)"><svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke-width: 2.5"><path d="M12 5v14M5 12h14"/></svg></span>`;
+    r.insertAdjacentHTML("beforeend", `<div class="hop" data-i="${i}">${node}<span class="lbl">${h.lbl}<small>${h.sub}</small></span><span class="tm mono">${h.tm}</span></div>`);
+  });
+  $("#sos-title").textContent = "Se trimite SOS…";
+  $("#sos-sub").textContent = "Caut drumul spre staff prin telefoanele din jur.";
+  $("#sos-next").style.opacity = 0; $("#sos-cancel").textContent = "Anulează SOS";
+  S.stack = S.cur && S.cur !== "sos" ? [S.cur] : ["home"];
+  show("sos", "fade");
+  const step = RM() ? 0 : 420;
+  const light = i => { $$(`#route [data-i="${i}"]`).forEach(el => el.classList.add("lit")); };
+  light(0);
+  [1, 2, 3].forEach(i => sosTimers.push(setTimeout(() => light(i), 300 + i * step)));
+  sosTimers.push(setTimeout(() => {
+    $("#sos-title").textContent = "SOS trimis";
+    $("#sos-sub").textContent = "A ajuns la staff prin 2 telefoane. Au primit și Ana, Mihai și Ioana.";
+    $("#sos-next").style.transition = "opacity 240ms"; $("#sos-next").style.opacity = 1;
+    $("#sos-cancel").textContent = "Sunt bine, anulează SOS";
+  }, 400 + 3 * step));
+}
+$("#sos-cancel").onclick = () => { $("#cancel-alert").classList.add("on"); $("#cancel-yes").focus(); };
+$("#cancel-no").onclick = () => $("#cancel-alert").classList.remove("on");
+$("#cancel-yes").onclick = () => {
+  $("#cancel-alert").classList.remove("on"); sosTimers.forEach(clearTimeout);
+  $("#sos-title").textContent = "SOS anulat"; $("#sos-sub").textContent = "Staff-ul și gașca știu că ești bine.";
+  $("#sos-next").style.opacity = 0;
+  sosTimers.push(setTimeout(() => back(), 1400));
+};
+
+/* ---------- launch animation (same choreography as LaunchAnimation.swift) ---------- */
+function playSplash(after) {
+  const sp = $("#splash"), svg = sp.querySelector("svg");
+  closeAdd(true); S.stack = [];
+  const target = after === "home";
+  if (target) show("home", "fade"); else show(after, "fade");
+  svg.innerHTML = "";
+  const C = { x: 196.5, y: 426 }, K = 2.4;
+  const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); svg.append(el); return el; };
+  const outer = mk("rect", { fill: "none", stroke: "#8A8AA3", "stroke-width": 2.5 * K, opacity: 0 });
+  const inner = mk("circle", { fill: "none", stroke: "#B4B4C8", "stroke-width": 2.5 * K, r: 15 * K, cx: C.x, cy: C.y, opacity: 0 });
+  const dot = mk("circle", { fill: "#C8FF2E", r: 0, cx: C.x, cy: C.y });
+  const fr = mk("circle", { fill: "#3DE0FF", r: 0 });
+  const R0 = 25 * K, ang = Math.PI / 4;
+  const ana = S.friends.find(f => f.id === "ana");
+  const homeEls = $$("#s-home .home-head, #s-home .sheet, #s-home .dock, #s-home .tab, #s-home .tab-label, #rim");
+  sp.style.display = "block"; sp.style.background = "#0A0A12"; sp.style.opacity = 1;
+  if (target) homeEls.forEach(el => el.style.opacity = 0);
+  const setOuter = (cx, cy, w, h, rx, op, sw, col) => { outer.setAttribute("x", cx - w / 2); outer.setAttribute("y", cy - h / 2); outer.setAttribute("width", w); outer.setAttribute("height", h); outer.setAttribute("rx", rx); outer.setAttribute("opacity", op); outer.setAttribute("stroke-width", sw); if (col) outer.setAttribute("stroke", col); };
+
+  if (RM()) { // quick fade, no movement
+    dot.setAttribute("r", 6.5 * K); inner.setAttribute("opacity", 1); setOuter(C.x, C.y, R0 * 2, R0 * 2, R0, .75, 2.5 * K);
+    fr.setAttribute("r", 5.5 * K); fr.setAttribute("cx", C.x + Math.sin(ang) * R0); fr.setAttribute("cy", C.y - Math.cos(ang) * R0);
+    homeEls.forEach(el => el.style.opacity = "");
+    sp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 250, easing: "ease", fill: "forwards" }).onfinish = () => { sp.style.display = "none"; };
+    return;
+  }
+  const SL = slow();
+  let t0 = performance.now(), skipped = false, done = false;
+  sp.onclick = () => { if (!skipped && performance.now() - t0 < 1200 * SL) { skipped = true; t0 = performance.now() - 1200 * SL; } };
+  const end = () => { done = true; sp.style.display = "none"; sp.onclick = null; homeEls.forEach(el => { el.style.opacity = ""; el.style.transform = ""; }); };
+  const anaP = target ? rimPoint(ana.bearing - S.heading) : { x: C.x, y: C.y };
+  const frame = now => {
+    if (done) return;
+    const t = (now - t0) / 1000 / SL;
+    // 1. lime dot: 0.10 → 0.42
+    const kd = clamp01((t - .10) / .32);
+    // 2. inner wave 0.30 → 0.75, outer wave 0.42 → 0.87
+    const k1 = clamp01((t - .30) / .45), k2 = clamp01((t - .42) / .45);
+    // 3. friend lands on the outer wave 0.78 → 1.08
+    const kf = clamp01((t - .78) / .30);
+    // 4. hand-off 1.20 → 1.60
+    const kh = easeInOut(clamp01((t - 1.20) / .40));
+    const cx = target ? lerp(C.x, RIM.cx, kh) : C.x, cy = target ? lerp(C.y, RIM.cy, kh) : C.y;
+    const s = lerp(1, 1 / K, kh); // emblem shrinks to home scale
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("r", 6.5 * K * backOut(kd) * lerp(1, 8 / (6.5 * K), kh));
+    inner.setAttribute("cx", cx); inner.setAttribute("cy", cy);
+    inner.setAttribute("r", 15 * K * lerp(.55, 1, easeOut(k1)) * lerp(1, 18 / (15 * K), kh));
+    inner.setAttribute("opacity", easeOut(k1)); inner.setAttribute("stroke-width", lerp(2.5 * K, 2.5, kh));
+    const r2 = R0 * lerp(.55, 1, easeOut(k2));
+    if (target && kh > 0) setOuter(cx, cy, lerp(r2 * 2, RIM.w, kh), lerp(r2 * 2, RIM.h, kh), lerp(r2, RIM.r, kh), lerp(.75, 1, kh), lerp(2.5 * K, 1.5, kh), mixHex("#8A8AA3", "#34344C", kh));
+    else setOuter(cx, cy, r2 * 2, r2 * 2, r2, .75 * easeOut(k2) * (target ? 1 : 1 - kh), 2.5 * K);
+    const fx0 = C.x + Math.sin(ang) * R0, fy0 = C.y - Math.cos(ang) * R0;
+    fr.setAttribute("cx", lerp(fx0, anaP.x, target ? kh : 0)); fr.setAttribute("cy", lerp(fy0, anaP.y, target ? kh : 0));
+    fr.setAttribute("r", 5.5 * K * backOut(kf) * (target ? lerp(1, 24 / (5.5 * K), kh) : 1));
+    sp.style.background = `rgba(10,10,18,${target ? 1 - clamp01((t - 1.2) / .25) : 1})`;
+    if (target && t > 1.25) {
+      const kc = easeOut(clamp01((t - 1.25) / .35));
+      homeEls.forEach(el => { if (el.id !== "rim") { el.style.opacity = kc; } });
+      $$("#s-home .home-head, #s-home .sheet, #s-home .dock").forEach(el => el.style.transform = `translateY(${(1 - kc) * 12}px)`);
+    }
+    if (!target && t > 1.2) sp.style.opacity = 1 - kh;
+    if (t >= 1.6) { if (target) $("#rim").style.opacity = ""; end(); return; }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+function mixHex(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [A, B] = [p(a), p(b)];
+  return "#" + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, "0")).join("");
+}
+
+/* ---------- tokens panel ---------- */
+[["Night 950", "#0A0A12", "fundal"], ["Night 900", "#12121C", "foaie, dock"], ["Night 800", "#1C1C2A", "butoane, câmpuri"], ["Night 700", "#26263A", "borduri"], ["Night 600", "#34344C", "marginea-busolă"], ["Mist 400", "#8A8AA3", "offline, terțiar"], ["Mist 300", "#B4B4C8", "text secundar"], ["Paper", "#F4F4F8", "text principal"], ["Ping Lime", "#C8FF2E", "tu / acțiunea principală"], ["Pack Cyan", "#3DE0FF", "conexiune, traseu"], ["SOS Red", "#FF2D55", "doar SOS"], ["Prieteni", COLORS.join(" "), "cyan→violet→roz→portocaliu→galben→alb"]]
+  .forEach(([n, h, r]) => $("#tk-colors").insertAdjacentHTML("beforeend", `<div><i style="--c:${h.split(" ")[0]}${n === "Prieteni" ? `;background:linear-gradient(90deg,${COLORS.map((c, i) => `${c} ${i * 16.6}% ${(i + 1) * 16.6}%`).join(",")})` : ""}"></i><span>${n}<br><code>${n === "Prieteni" ? "ppFriends[0…5]" : h}</code> · ${r}</span></div>`));
+[4, 8, 12, 16, 24, 32, 48, 64].forEach(v => $("#tk-space").insertAdjacentHTML("beforeend", `<span style="width: ${Math.max(18, v * .6)}px; height: ${v}px">${v}</span>`));
+
+/* ---------- start ---------- */
+requestAnimationFrame(loop);
+$("#rm-toggle").addEventListener("change", () => renderHome());
+renderHome();
+playSplash("home");
+})();
+</script>
+</body>
+</html>

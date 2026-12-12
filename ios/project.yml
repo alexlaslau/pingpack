@@ -1,0 +1,73 @@
+name: PingPack
+options:
+  bundleIdPrefix: ro.pingpack
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+fileGroups:
+  - Config/Base.xcconfig
+  - Config/Signing.example.xcconfig
+  - project.yml
+  - README.md
+  - ../CLAUDE.md
+  - ../README.md
+  - ../team
+  - ../docs
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  PingPackKit:
+    path: PingPackKit
+targets:
+  PingPack:
+    type: application
+    platform: iOS
+    sources:
+      - path: PingPack
+        type: syncedFolder
+    dependencies:
+      - package: PingPackKit
+    info:
+      path: PingPack/Info.plist
+      properties:
+        CFBundleDisplayName: PingPack
+        UIAppFonts: [Unbounded.ttf, JetBrainsMono.ttf]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: PingPack folosește camera ca să scanezi codul QR al unui prieten și ca să arate mai precis direcția spre el când e aproape.
+        NSLocalNetworkUsageDescription: PingPack se conectează direct la telefoanele prietenilor din apropiere, fără internet.
+        NSBonjourServices: [_pingpack._tcp, _pingpack._udp]
+        NSBluetoothAlwaysUsageDescription: PingPack trimite SOS-ul și poziția prin Bluetooth către telefoanele din apropiere, fără internet, și când aplicația e în fundal.
+        UIBackgroundModes: [bluetooth-central, bluetooth-peripheral, location]
+        NSNearbyInteractionUsageDescription: PingPack măsoară precis distanța și direcția până la prietenii aflați la câțiva metri de tine.
+        NSLocationWhenInUseUsageDescription: PingPack îți arată direcția și distanța până la prietenii tăi.
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+  PingPackGateway:
+    type: application
+    platform: macOS
+    sources:
+      - path: PingPackGateway
+        type: syncedFolder
+    dependencies:
+      - package: PingPackKit
+    info:
+      path: PingPackGateway/Info.plist
+      properties:
+        NSBluetoothAlwaysUsageDescription: PingPack Gateway primește prin Bluetooth SOS-urile și pozițiile telefoanelor din apropiere, și când aplicația lor e în fundal.
+        NSLocalNetworkUsageDescription: PingPack Gateway primește mesajele de la telefoanele din apropiere, fără internet.
+        NSBonjourServices: [_pingpack._tcp, _pingpack._udp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ro.pingpack.gateway.$(DEVELOPMENT_TEAM)

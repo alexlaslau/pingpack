@@ -1,0 +1,6 @@
+Config/Signing.xcconfig
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+.build/

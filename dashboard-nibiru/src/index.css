@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "../node_modules/react-grid-layout/css/styles.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ground: oklch(0.155 0.012 160);
+  --color-panel: oklch(0.195 0.013 160);
+  --color-raised: oklch(0.235 0.014 160);
+  --color-line: oklch(0.3 0.014 160);
+  --color-ink: oklch(0.95 0.008 160);
+  --color-faint: oklch(0.6 0.014 160);
+  --color-lime: oklch(0.9 0.19 122);
+  --color-lime-ink: oklch(0.22 0.05 122);
+  --color-sos: oklch(0.66 0.21 27);
+  --color-risk: oklch(0.72 0.17 50);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply font-sans antialiased bg-background text-foreground; font-feature-settings: "tnum"; }
+  ::selection { background: var(--color-lime); color: var(--color-lime-ink); }
+  :focus-visible { outline: 2px solid var(--color-lime); outline-offset: 2px; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent;
+    @apply border-border outline-ring/50; }
+  html {
+    @apply font-sans;
+  }
+}
+
+@keyframes sos-ring { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.6); opacity: 0; } }
+.sos-ring { animation: sos-ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .sos-ring { animation: none; opacity: 0.4; } }
+
+/* Raportul pentru sponsor: ascuns pe ecran, singurul lucru tipărit (Salvează ca PDF). */
+@media screen { .print-only { display: none; } }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: white; height: auto; color-scheme: light; }
+  #root { display: none; }
+  .print-only { display: block; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-only figure, .print-only tr { break-inside: avoid; }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: var(--color-ground);
+  --foreground: var(--color-ink);
+  --card: var(--color-panel);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-panel);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-lime);
+  --primary-foreground: var(--color-lime-ink);
+  --secondary: var(--color-raised);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-raised);
+  --muted-foreground: oklch(0.74 0.014 160);
+  --accent: var(--color-raised);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-sos);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-lime);
+  --chart-1: var(--color-lime);
+  --chart-2: oklch(0.72 0.12 300);
+  --chart-3: var(--color-risk);
+  --chart-4: oklch(0.7 0.1 220);
+  --chart-5: oklch(0.74 0.014 160);
+  --radius: 0.625rem;
+  --sidebar: var(--color-panel);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-lime);
+  --sidebar-primary-foreground: var(--color-lime-ink);
+  --sidebar-accent: var(--color-raised);
+  --sidebar-accent-foreground: var(--color-ink);
+  --sidebar-border: var(--color-line);
+  --sidebar-ring: var(--color-lime);
+  color-scheme: dark;
+}
+
+/* react-grid-layout pe tema întunecată; drag doar de mâner, iar fără animații dacă utilizatorul le-a oprit */
+.react-grid-item.react-grid-placeholder { background: var(--color-lime); opacity: 0.12; border-radius: 0.75rem; }
+.react-grid-item > .react-resizable-handle::after { border-color: var(--muted-foreground); }
+.widget-grid-editing .react-grid-item > .react-resizable-handle { opacity: 1; }
+.widget-grid-editing { user-select: none; }
+@media (prefers-reduced-motion: reduce) { .react-grid-layout, .react-grid-item { transition: none !important; } }
+@media print { [data-slot="dialog-overlay"], [data-slot="dialog-content"] { display: none !important; } }

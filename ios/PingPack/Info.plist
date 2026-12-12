@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>PingPack</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_pingpack._tcp</string>
+		<string>_pingpack._udp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>PingPack folosește camera ca să scanezi codul QR al unui prieten și ca să arate mai precis direcția spre el când e aproape.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>PingPack se conectează direct la telefoanele prietenilor din apropiere, fără internet.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>PingPack trimite SOS-ul și poziția prin Bluetooth către telefoanele din apropiere, fără internet, și când aplicația e în fundal.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+		<string>bluetooth-peripheral</string>
+		<string>location</string>
+	</array>
+	<key>NSNearbyInteractionUsageDescription</key>
+	<string>PingPack măsoară precis distanța și direcția până la prietenii aflați la câțiva metri de tine.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>PingPack îți arată direcția și distanța până la prietenii tăi.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Unbounded.ttf</string>
+		<string>JetBrainsMono.ttf</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>
